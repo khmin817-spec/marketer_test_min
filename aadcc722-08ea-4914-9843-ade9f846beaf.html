@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나는 어떤 마케터일까? | 성향 테스트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --bg:#EEF0E8;
+    --ink:#201D19;
+    --ink-soft:#5B5850;
+    --card:#FFFFFF;
+    --line:#DAD6C6;
+    --brand:#4B3F86;
+    --brand-soft:#ECE9F7;
+    --content:#E0492F;
+    --content-soft:#FCE7E1;
+    --data:#0E8F6B;
+    --data-soft:#E2F3EC;
+    --dominant:#DAD6C6;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 15% -10%, color-mix(in srgb, var(--dominant) 22%, transparent), transparent 55%),
+      radial-gradient(circle at 100% 110%, color-mix(in srgb, var(--dominant) 14%, transparent), transparent 60%),
+      var(--bg);
+    min-height:100vh;
+    transition:background 0.7s ease;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:32px 16px 64px;
+  }
+  .stage{width:100%;max-width:480px;}
+  .eyebrow{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:12px;
+    letter-spacing:0.14em;
+    font-weight:600;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+  }
+  .screen{display:none;}
+  .screen.active{display:block; animation:rise 0.5s ease;}
+  @keyframes rise{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ---- START ---- */
+  .start-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:36px 28px;
+    text-align:center;
+  }
+  .start-card h1{
+    font-size:26px;
+    line-height:1.35;
+    margin:14px 0 8px;
+  }
+  .start-card p.desc{
+    color:var(--ink-soft);
+    font-size:14.5px;
+    line-height:1.6;
+    margin:0 0 28px;
+  }
+  .qr-wrap{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    display:inline-flex;
+    padding:14px;
+    margin-bottom:10px;
+  }
+  .qr-caption{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-bottom:26px;
+  }
+  .type-legend{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    margin-bottom:26px;
+    flex-wrap:wrap;
+  }
+  .type-chip{
+    font-size:12px;
+    font-weight:600;
+    padding:6px 12px;
+    border-radius:999px;
+  }
+  .chip-brand{background:var(--brand-soft); color:var(--brand);}
+  .chip-content{background:var(--content-soft); color:var(--content);}
+  .chip-data{background:var(--data-soft); color:var(--data);}
+
+  button.primary{
+    width:100%;
+    border:none;
+    background:var(--ink);
+    color:#fff;
+    font-family:inherit;
+    font-size:15.5px;
+    font-weight:600;
+    padding:15px 20px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:transform 0.15s ease, opacity 0.15s ease;
+  }
+  button.primary:hover{opacity:0.88;}
+  button.primary:active{transform:scale(0.98);}
+  button.primary:focus-visible, .answer:focus-visible, .ghost:focus-visible{
+    outline:3px solid var(--ink);
+    outline-offset:2px;
+  }
+  button.ghost{
+    width:100%;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink);
+    font-family:inherit;
+    font-size:14.5px;
+    font-weight:600;
+    padding:13px 20px;
+    border-radius:12px;
+    cursor:pointer;
+    margin-top:10px;
+  }
+
+  /* ---- GAUGE (signature element) ---- */
+  .gauge-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:8px;
+  }
+  .gauge{
+    display:flex;
+    width:100%;
+    height:10px;
+    border-radius:999px;
+    overflow:hidden;
+    background:var(--line);
+    margin-bottom:26px;
+  }
+  .gauge-seg{transition:flex-basis 0.45s ease; height:100%;}
+  .gauge-seg.brand{background:var(--brand);}
+  .gauge-seg.content{background:var(--content);}
+  .gauge-seg.data{background:var(--data);}
+
+  /* ---- QUIZ ---- */
+  .q-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px 24px 24px;
+  }
+  .q-text{
+    font-size:19px;
+    font-weight:700;
+    line-height:1.45;
+    margin:10px 0 22px;
+  }
+  .answer{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    padding:15px 16px;
+    font-family:inherit;
+    font-size:14.5px;
+    line-height:1.5;
+    color:var(--ink);
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .answer:hover{border-color:var(--ink); transform:translateX(2px);}
+  .answer:last-child{margin-bottom:0;}
+
+  /* ---- RESULT ---- */
+  .result-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:34px 26px 28px;
+    text-align:center;
+  }
+  .result-badge{
+    display:inline-block;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:0.1em;
+    padding:6px 14px;
+    border-radius:999px;
+    margin-bottom:16px;
+  }
+  .result-title{
+    font-size:28px;
+    font-weight:700;
+    margin:0 0 12px;
+    line-height:1.3;
+  }
+  .result-desc{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    line-height:1.7;
+    margin:0 0 24px;
+    text-align:left;
+  }
+  .result-bars{margin-bottom:26px; text-align:left;}
+  .bar-row{margin-bottom:12px;}
+  .bar-label{
+    display:flex;
+    justify-content:space-between;
+    font-size:12.5px;
+    font-weight:600;
+    margin-bottom:4px;
+  }
+  .bar-track{
+    height:8px;
+    border-radius:999px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .bar-fill{height:100%; border-radius:999px; transition:width 0.5s ease;}
+
+  /* ---- AGGREGATE ---- */
+  .agg-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:30px 26px 26px;
+  }
+  .agg-title{font-size:20px; font-weight:700; margin:10px 0 4px;}
+  .agg-sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 26px;}
+  .agg-type-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .agg-type-name{
+    width:96px;
+    flex-shrink:0;
+    font-size:13.5px;
+    font-weight:700;
+  }
+  .agg-type-bar-wrap{flex:1;}
+  .agg-type-track{
+    height:22px;
+    border-radius:8px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .agg-type-fill{
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    padding-right:8px;
+    font-size:11.5px;
+    font-weight:700;
+    color:#fff;
+    transition:width 0.6s ease;
+    min-width:2px;
+    white-space:nowrap;
+  }
+  .agg-total{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:13px;
+    color:var(--ink-soft);
+    text-align:center;
+    margin-top:6px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ===== SCREEN 1: START ===== -->
+  <div class="screen active" id="screen-start">
+    <div class="start-card">
+      <div class="eyebrow">Marketer Type Test · 15 Q</div>
+      <h1>나는 어떤 마케터일까?</h1>
+      <p class="desc">15가지 상황에서의 선택으로 알아보는 나의 마케터 성향.<br>브랜드 · 콘텐츠 · 데이터, 나는 어디에 가까울까요?</p>
+
+      <div class="qr-wrap"><div id="qrcode"></div></div>
+      <p class="qr-caption">휴대폰으로 QR을 스캔하면 이 페이지가 그대로 열립니다</p>
+
+      <div class="type-legend">
+        <span class="type-chip chip-brand">브랜드 마케터</span>
+        <span class="type-chip chip-content">콘텐츠 마케터</span>
+        <span class="type-chip chip-data">데이터 마케터</span>
+      </div>
+
+      <button class="primary" onclick="startQuiz()">테스트 시작하기</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 2: QUIZ ===== -->
+  <div class="screen" id="screen-quiz">
+    <div class="gauge-row">
+      <span class="eyebrow" id="q-progress">Q 01 / 15</span>
+      <span class="eyebrow" id="q-percent">7%</span>
+    </div>
+    <div class="gauge">
+      <div class="gauge-seg brand" id="gauge-brand" style="flex-basis:0%;"></div>
+      <div class="gauge-seg content" id="gauge-content" style="flex-basis:0%;"></div>
+      <div class="gauge-seg data" id="gauge-data" style="flex-basis:0%;"></div>
+    </div>
+    <div class="q-card">
+      <div class="eyebrow">CHOOSE ONE</div>
+      <p class="q-text" id="q-text"></p>
+      <div id="q-answers"></div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 3: RESULT ===== -->
+  <div class="screen" id="screen-result">
+    <div class="result-card">
+      <span class="result-badge" id="result-badge">RESULT</span>
+      <h2 class="result-title" id="result-title"></h2>
+      <p class="result-desc" id="result-desc"></p>
+
+      <div class="result-bars" id="result-bars"></div>
+
+      <button class="primary" onclick="goAggregate()">우리 기수 전체 결과 보기</button>
+      <button class="ghost" onclick="restart()">테스트 다시 하기</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 4: AGGREGATE ===== -->
+  <div class="screen" id="screen-aggregate">
+    <div class="agg-card">
+      <div class="eyebrow">Live · 실시간 집계</div>
+      <h2 class="agg-title">우리 기수는 어떤 마케터가 많을까?</h2>
+      <p class="agg-sub" id="agg-sub">참여자들의 결과를 집계하는 중입니다</p>
+
+      <div id="agg-rows"></div>
+      <div class="agg-total" id="agg-total"></div>
+
+      <button class="ghost" onclick="goAggregate()" style="margin-top:22px;">새로고침</button>
+      <button class="primary" onclick="restart()" style="margin-top:10px;">테스트 다시 하기</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const TYPES = {
+  brand:   { name:'브랜드 마케터', color:'var(--brand)', hex:'#4B3F86', soft:'var(--brand-soft)',
+             desc:'큰 그림을 먼저 그리는 사람입니다. 브랜드가 어떤 이야기로, 어떤 태도로 기억될지를 가장 먼저 고민합니다. 캠페인 하나하나보다 전체 톤앤매너와 일관성이 더 중요하게 느껴진다면 브랜드 마케터 쪽에 가깝습니다.' },
+  content: { name:'콘텐츠 마케터', color:'var(--content)', hex:'#E0492F', soft:'var(--content-soft)',
+             desc:'직접 만들고 실행할 때 가장 몰입하는 사람입니다. 카피 한 줄, 썸네일 한 장이 반응을 만들어내는 순간을 좋아합니다. 아이디어를 눈에 보이는 결과물로 빠르게 옮기는 감각이 강점입니다.' },
+  data:    { name:'데이터 마케터', color:'var(--data)', hex:'#0E8F6B', soft:'var(--data-soft)',
+             desc:'숫자 뒤의 이유를 궁금해하는 사람입니다. "왜 이 지표가 이렇게 나왔지?"라는 질문을 자연스럽게 던지고, 근거를 가지고 판단하고 싶어합니다. 퍼포먼스·그로스 마케팅 쪽 성향에 가깝습니다.' }
+};
+
+const QUESTIONS = [
+  { q:"신제품이 나왔다. 제일 먼저 하고 싶은 일은?", a:[
+    {t:"brand", text:"브랜드가 어떤 이야기를 전할지, 세계관부터 잡는다"},
+    {t:"content", text:"SNS에 올릴 재밌는 콘텐츠 아이디어부터 떠올린다"},
+    {t:"data", text:"타겟 고객 데이터부터 뜯어보고 시작한다"} ]},
+  { q:"팀 회의에서 내가 가장 자주 하는 말은?", a:[
+    {t:"brand", text:"“우리 브랜드다운 톤인가?”"},
+    {t:"content", text:"“이 소재 좀 더 눈에 띄게 만들 수 없을까?”"},
+    {t:"data", text:"“숫자로 보면 어떤데?”"} ]},
+  { q:"광고 성과가 별로일 때 나의 반응은?", a:[
+    {t:"brand", text:"브랜드 메시지가 제대로 전달됐는지부터 다시 본다"},
+    {t:"content", text:"소재(이미지·카피)를 바꿔서 다시 테스트해본다"},
+    {t:"data", text:"어느 지표가 문제인지 표부터 열어본다"} ]},
+  { q:"인스타그램 피드를 볼 때 나도 모르게 눈여겨보는 건?", a:[
+    {t:"brand", text:"브랜드의 전체적인 톤앤매너, 계정 분위기"},
+    {t:"content", text:"후킹되는 카피, 썸네일, 편집 스타일"},
+    {t:"data", text:"팔로워 수, 반응률 같은 숫자"} ]},
+  { q:"새로운 캠페인을 기획할 때 가장 설레는 순간은?", a:[
+    {t:"brand", text:"브랜드 스토리와 컨셉을 처음 잡을 때"},
+    {t:"content", text:"콘텐츠 초안을 실제로 만들어볼 때"},
+    {t:"data", text:"결과 데이터를 열어서 확인할 때"} ]},
+  { q:"친구가 창업을 한다면 내가 제일 먼저 물어볼 질문은?", a:[
+    {t:"brand", text:"“브랜드 정체성이 뭐야? 어떤 이미지로 기억되고 싶어?”"},
+    {t:"content", text:"“어떤 콘텐츠로 사람들 눈길을 끌 거야?”"},
+    {t:"data", text:"“타겟이 누구고, 어떻게 숫자로 증명할 거야?”"} ]},
+  { q:"마케팅 자료를 볼 때 가장 눈이 가는 부분은?", a:[
+    {t:"brand", text:"로고, 컬러, 슬로건 같은 아이덴티티 요소"},
+    {t:"content", text:"카피라이팅과 비주얼의 디테일"},
+    {t:"data", text:"성과 리포트에 찍힌 숫자들"} ]},
+  { q:"팀 프로젝트에서 내가 자연스럽게 맡게 되는 역할은?", a:[
+    {t:"brand", text:"전체 방향성과 톤을 잡는 사람"},
+    {t:"content", text:"실제 결과물(카피·디자인·영상)을 만드는 사람"},
+    {t:"data", text:"데이터를 취합하고 근거를 만드는 사람"} ]},
+  { q:"“이 브랜드 좋다”고 느끼는 순간은 주로 언제인가요?", a:[
+    {t:"brand", text:"일관된 메시지와 태도를 보여줄 때"},
+    {t:"content", text:"콘텐츠 하나하나가 재밌고 취향저격일 때"},
+    {t:"data", text:"후기나 재구매율 같은 성과가 눈에 보일 때"} ]},
+  { q:"예산이 적을 때 나라면 가장 먼저 아끼지 않을 곳은?", a:[
+    {t:"brand", text:"브랜드 이미지에 영향 주는 디자인·톤"},
+    {t:"content", text:"콘텐츠 제작 퀄리티"},
+    {t:"data", text:"데이터 트래킹·분석 툴"} ]},
+  { q:"마케팅 관련 유튜브·아티클을 볼 때 가장 흥미로운 주제는?", a:[
+    {t:"brand", text:"브랜딩, 리브랜딩 사례"},
+    {t:"content", text:"바이럴 콘텐츠, 카피라이팅"},
+    {t:"data", text:"그로스, 퍼포먼스, 지표 분석"} ]},
+  { q:"상사가 “이번 캠페인 어땠어?”라고 물으면 나는?", a:[
+    {t:"brand", text:"“고객들이 브랜드를 어떻게 느꼈는지”부터 이야기한다"},
+    {t:"content", text:"“어떤 콘텐츠 반응이 좋았는지”부터 이야기한다"},
+    {t:"data", text:"“숫자로 보면 이렇습니다”부터 이야기한다"} ]},
+  { q:"새로운 툴을 배운다면 가장 배우고 싶은 건?", a:[
+    {t:"brand", text:"브랜드 아이덴티티 기획 프레임워크"},
+    {t:"content", text:"영상편집, 디자인 툴"},
+    {t:"data", text:"GA4, 엑셀, 데이터 시각화 툴"} ]},
+  { q:"내가 몰입할 때는 주로 언제인가요?", a:[
+    {t:"brand", text:"브랜드의 세계관, 컨셉을 구상할 때"},
+    {t:"content", text:"콘텐츠를 직접 만들고 편집할 때"},
+    {t:"data", text:"숫자를 붙잡고 패턴을 찾아낼 때"} ]},
+  { q:"5년 뒤 나의 모습을 상상하면?", a:[
+    {t:"brand", text:"브랜드를 대표하는 마케터"},
+    {t:"content", text:"콘텐츠로 사람들을 움직이는 마케터"},
+    {t:"data", text:"데이터로 성과를 증명하는 마케터"} ]}
+];
+
+/* ---------------- STATE ---------------- */
+let current = 0;
+let scores = { brand:0, content:0, data:0 };
+let submitted = false;
+const STORAGE_KEY = 'marketer_type_test_counts_v1';
+
+/* ---------------- QR ---------------- */
+window.addEventListener('load', () => {
+  try {
+    new QRCode(document.getElementById('qrcode'), {
+      text: window.location.href,
+      width: 136,
+      height: 136,
+      colorDark: '#201D19',
+      colorLight: '#ffffff'
+    });
+  } catch(e) { /* QR 라이브러리 로드 실패 시 무시 */ }
+});
+
+/* ---------------- NAV ---------------- */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz(){
+  current = 0;
+  scores = { brand:0, content:0, data:0 };
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function updateGauge(){
+  const total = scores.brand + scores.content + scores.data;
+  const pct = t => total === 0 ? 0 : (scores[t] / total) * 100;
+  document.getElementById('gauge-brand').style.flexBasis = pct('brand') + '%';
+  document.getElementById('gauge-content').style.flexBasis = pct('content') + '%';
+  document.getElementById('gauge-data').style.flexBasis = pct('data') + '%';
+
+  const dominant = Object.keys(scores).reduce((a,b) => scores[a] >= scores[b] ? a : b);
+  if (total > 0) {
+    document.documentElement.style.setProperty('--dominant', TYPES[dominant].hex);
+  }
+}
+
+function renderQuestion(){
+  const item = QUESTIONS[current];
+  document.getElementById('q-progress').textContent = `Q ${String(current+1).padStart(2,'0')} / ${QUESTIONS.length}`;
+  document.getElementById('q-percent').textContent = Math.round(((current)/QUESTIONS.length)*100) + '%';
+  document.getElementById('q-text').textContent = item.q;
+
+  const wrap = document.getElementById('q-answers');
+  wrap.innerHTML = '';
+  item.a.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'answer';
+    btn.textContent = opt.text;
+    btn.onclick = () => selectAnswer(opt.t);
+    wrap.appendChild(btn);
+  });
+  updateGauge();
+}
+
+function selectAnswer(type){
+  scores[type] += 1;
+  current += 1;
+  if (current >= QUESTIONS.length){
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+function finishQuiz(){
+  const dominant = Object.keys(scores).reduce((a,b) => scores[a] >= scores[b] ? a : b);
+  const info = TYPES[dominant];
+
+  document.getElementById('result-badge').textContent = 'MY TYPE';
+  document.getElementById('result-badge').style.background = info.soft;
+  document.getElementById('result-badge').style.color = info.color;
+  document.getElementById('result-title').textContent = info.name;
+  document.getElementById('result-title').style.color = info.color;
+  document.getElementById('result-desc').textContent = info.desc;
+
+  const barsWrap = document.getElementById('result-bars');
+  barsWrap.innerHTML = '';
+  const total = scores.brand + scores.content + scores.data;
+  Object.keys(TYPES).forEach(t => {
+    const pct = total === 0 ? 0 : Math.round((scores[t]/total)*100);
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `
+      <div class="bar-label"><span>${TYPES[t].name}</span><span>${scores[t]}문항 · ${pct}%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${TYPES[t].hex};"></div></div>
+    `;
+    barsWrap.appendChild(row);
+  });
+
+  showScreen('screen-result');
+
+  if (!submitted){
+    submitted = true;
+    submitResult(dominant);
+  }
+}
+
+async function submitResult(dominant){
+  try {
+    let data = { brand:0, content:0, data:0 };
+    try {
+      const res = await window.storage.get(STORAGE_KEY, true);
+      if (res && res.value) data = JSON.parse(res.value);
+    } catch(e) { /* 아직 저장된 값 없음 */ }
+    data[dominant] = (data[dominant] || 0) + 1;
+    await window.storage.set(STORAGE_KEY, JSON.stringify(data), true);
+  } catch(e) {
+    console.error('결과 저장 실패', e);
+  }
+}
+
+async function goAggregate(){
+  showScreen('screen-aggregate');
+  const sub = document.getElementById('agg-sub');
+  const rowsWrap = document.getElementById('agg-rows');
+  const totalEl = document.getElementById('agg-total');
+  sub.textContent = '불러오는 중...';
+  rowsWrap.innerHTML = '';
+
+  let data = { brand:0, content:0, data:0 };
+  try {
+    const res = await window.storage.get(STORAGE_KEY, true);
+    if (res && res.value) data = JSON.parse(res.value);
+  } catch(e) { /* 아직 참여자가 없음 */ }
+
+  const total = data.brand + data.content + data.data;
+  sub.textContent = total === 0
+    ? '아직 결과가 없습니다. 첫 번째로 테스트를 완료해 주세요!'
+    : '지금까지 테스트를 완료한 모든 인원의 결과입니다';
+
+  Object.keys(TYPES).forEach(t => {
+    const count = data[t] || 0;
+    const pct = total === 0 ? 0 : Math.round((count/total)*100);
+    const row = document.createElement('div');
+    row.className = 'agg-type-row';
+    row.innerHTML = `
+      <div class="agg-type-name" style="color:${TYPES[t].hex}">${TYPES[t].name}</div>
+      <div class="agg-type-bar-wrap">
+        <div class="agg-type-track">
+          <div class="agg-type-fill" style="width:${Math.max(pct,4)}%; background:${TYPES[t].hex};">${count > 0 ? count + '명' : ''}</div>
+        </div>
+      </div>
+    `;
+    rowsWrap.appendChild(row);
+  });
+
+  totalEl.textContent = `총 참여 인원 ${total}명`;
+}
+
+function restart(){
+  submitted = false;
+  document.documentElement.style.setProperty('--dominant', '#DAD6C6');
+  showScreen('screen-start');
+}
+</script>
+</body>
+</html>
